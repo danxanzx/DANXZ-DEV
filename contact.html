@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscripción | Curso Estrategas Digitales</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#050505',
+                            card: '#0a0a0a',
+                            cyan: '#22d3ee',
+                            green: '#34d399'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'bounce-slight': 'bounceSlight 2s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.95)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 10px rgba(34, 211, 238, 0.2)' },
+                            '50%': { boxShadow: '0 0 25px rgba(34, 211, 238, 0.5)' },
+                        },
+                        bounceSlight: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #050505;
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+        .text-gradient {
+            background: linear-gradient(to right, #22d3ee, #34d399);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+        
+        .ai-input {
+            transition: all 0.3s ease;
+        }
+        .ai-input:focus {
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+            border-color: #22d3ee;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+        
+        /* Estilo para los selects */
+        select option {
+            background-color: #0a0a0a;
+            color: white;
+            padding: 10px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const App = () => {
+            // Estado del formulario
+            const [status, setStatus] = useState(""); // "", "sending", "success", "error"
+
+            // CRÍTICO: Usamos setTimeout para asegurar que el DOM exista antes de pintar iconos
+            // Esto soluciona el problema de la "pantalla negra" o iconos faltantes.
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    if (window.lucide) {
+                        window.lucide.createIcons();
+                    }
+                }, 100); // 100ms de espera para asegurar renderizado
+                return () => clearTimeout(timer);
+            }, [status]); 
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setStatus("sending"); // Inicia estado de carga
+                
+                const form = e.target;
+                const data = new FormData(form);
+
+                try {
+                    const response = await fetch("https://formspree.io/f/mgovgndk", {
+                        method: "POST",
+                        body: data,
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        setStatus("success");
+                        form.reset();
+                    } else {
+                        setStatus("error");
+                    }
+                } catch (error) {
+                    console.error(error);
+                    setStatus("error");
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col font-sans selection:bg-brand-cyan selection:text-black relative">
+                    
+                    {/* Background Elements */}
+                    <div className="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+                        <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-brand-cyan/10 rounded-full blur-[120px]"></div>
+                        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-brand-green/10 rounded-full blur-[120px]"></div>
+                    </div>
+
+                    {/* Navbar Simplificada */}
+                    <nav className="w-full z-50 py-6 px-4 sm:px-8 border-b border-white/5 bg-black/50 backdrop-blur-md sticky top-0">
+                        <div className="max-w-7xl mx-auto flex items-center justify-between">
+                            <a href="index.html" className="flex items-center gap-2 group">
+                                <i data-lucide="arrow-left" className="w-5 h-5 text-gray-400 group-hover:text-brand-cyan transition-colors"></i>
+                                <span className="text-gray-300 group-hover:text-white font-medium transition-colors">Volver al Inicio</span>
+                            </a>
+                            <span className="text-xl font-bold font-mono text-white tracking-tighter hidden sm:block">
+                                DANXZ<span className="text-brand-cyan">.DEV</span>
+                            </span>
+                        </div>
+                    </nav>
+
+                    {/* Main Content */}
+                    <main className="flex-grow flex items-center justify-center p-4 sm:p-8">
+                        <div className="w-full max-w-5xl flex flex-col lg:flex-row gap-12 items-start animate-slide-up">
+                            
+                            {/* Left Column: Info */}
+                            <div className="w-full lg:w-5/12 pt-4">
+                                <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-6 leading-tight">
+                                    ASEGURA TU <br/>
+                                    <span className="text-gradient">FUTURO DIGITAL</span>
+                                </h1>
+                                <p className="text-gray-400 text-lg mb-8 leading-relaxed">
+                                    Estás a un paso de dominar la automatización y el análisis de datos. Completa el formulario para reservar tu cupo en el curso.
+                                </p>
+                                
+                                <div className="space-y-6">
+                                    <div className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-brand-cyan/20 transition-colors">
+                                        <div className="w-10 h-10 rounded-full bg-brand-cyan/10 flex items-center justify-center shrink-0">
+                                            <i data-lucide="calendar" className="text-brand-cyan w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <h4 className="text-white font-bold">Inicio de Clases</h4>
+                                            <p className="text-gray-400 text-sm">Viernes 23 de Enero, 2026</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-brand-green/20 transition-colors">
+                                        <div className="w-10 h-10 rounded-full bg-brand-green/10 flex items-center justify-center shrink-0">
+                                            <i data-lucide="wallet" className="text-brand-green w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <h4 className="text-white font-bold">Inversión Mensual</h4>
+                                            <p className="text-gray-400 text-sm">Q300.00 (Incluye material digital)</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-8 pt-8 border-t border-white/10">
+                                        <p className="text-sm text-gray-500 font-mono">
+                                            ¿Dudas? Contáctame directo:<br/>
+                                            <span className="text-white hover:text-brand-cyan transition-colors cursor-pointer select-all font-bold">programadordanxz@gmail.com</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Right Column: Form */}
+                            <div className="w-full lg:w-7/12">
+                                <div className="bg-[#0a0a0a] border border-white/10 p-6 md:p-8 rounded-3xl shadow-2xl relative overflow-hidden group min-h-[550px] flex items-center justify-center transition-all duration-500">
+                                    
+                                    {/* Decorative border gradient */}
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-cyan to-brand-green z-20"></div>
+                                    
+                                    {/* ESTADO: ÉXITO */}
+                                    {status === "success" && (
+                                        <div className="flex flex-col items-center justify-center py-8 text-center animate-fade-in w-full relative z-10">
+                                            <div className="absolute inset-0 bg-brand-green/5 blur-3xl rounded-full -z-10"></div>
+                                            <div className="w-24 h-24 bg-gradient-to-br from-brand-green to-emerald-600 rounded-full flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(52,211,153,0.4)] animate-bounce-slight">
+                                                <i data-lucide="check" className="w-12 h-12 text-black font-bold"></i>
+                                            </div>
+                                            <h3 className="text-3xl md:text-4xl font-extrabold text-white mb-4 tracking-tight">¡Inscripción Enviada!</h3>
+                                            <div className="w-16 h-1 bg-brand-green rounded-full mb-6"></div>
+                                            <p className="text-gray-300 mb-10 max-w-md mx-auto text-lg leading-relaxed">
+                                                Hemos recibido tus datos correctamente. <br/>
+                                                <strong className="text-white">Daniel Flores Sol</strong> te contactará pronto.
+                                            </p>
+                                            <a href="index.html" className="group px-8 py-4 bg-white/5 border border-white/10 text-white rounded-full hover:bg-brand-green hover:text-black hover:border-brand-green transition-all font-bold flex items-center gap-2">
+                                                <i data-lucide="home" className="w-5 h-5"></i>
+                                                Volver al Inicio
+                                            </a>
+                                        </div>
+                                    )}
+
+                                    {/* ESTADO: FORMULARIO NORMAL */}
+                                    {status !== "success" && (
+                                        <form onSubmit={handleSubmit} className={`space-y-6 w-full relative z-10 transition-opacity duration-300 ${status === "sending" ? "opacity-50 pointer-events-none" : "opacity-100"}`}>
+                                            <h3 className="text-2xl font-bold text-white mb-2 flex items-center gap-2">
+                                                <span className="w-2 h-8 bg-brand-cyan rounded-full"></span>
+                                                Formulario de Registro
+                                            </h3>
+                                            
+                                            {/* Fila 1 */}
+                                            <div className="grid md:grid-cols-2 gap-6">
+                                                <div className="space-y-2">
+                                                    <label className="text-sm font-medium text-gray-400 ml-1">Nombre Completo</label>
+                                                    <div className="relative group">
+                                                        <i data-lucide="user" className="absolute left-4 top-3.5 w-5 h-5 text-gray-500 group-hover:text-brand-cyan transition-colors"></i>
+                                                        <input 
+                                                            required 
+                                                            name="nombre" 
+                                                            type="text" 
+                                                            placeholder="Tu nombre aquí" 
+                                                            className="w-full bg-black/50 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder-gray-600 focus:outline-none ai-input"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="text-sm font-medium text-gray-400 ml-1">Teléfono / WhatsApp</label>
+                                                    <div className="relative group">
+                                                        <i data-lucide="phone" className="absolute left-4 top-3.5 w-5 h-5 text-gray-500 group-hover:text-brand-cyan transition-colors"></i>
+                                                        <input 
+                                                            required 
+                                                            name="telefono" 
+                                                            type="tel" 
+                                                            placeholder="+502 0000 0000" 
+                                                            className="w-full bg-black/50 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder-gray-600 focus:outline-none ai-input"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Fila 2 */}
+                                            <div className="grid md:grid-cols-2 gap-6">
+                                                <div className="space-y-2">
+                                                    <label className="text-sm font-medium text-gray-400 ml-1">Correo Electrónico</label>
+                                                    <div className="relative group">
+                                                        <i data-lucide="mail" className="absolute left-4 top-3.5 w-5 h-5 text-gray-500 group-hover:text-brand-cyan transition-colors"></i>
+                                                        <input 
+                                                            required 
+                                                            name="email" 
+                                                            type="email" 
+                                                            placeholder="ejemplo@correo.com" 
+                                                            className="w-full bg-black/50 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder-gray-600 focus:outline-none ai-input"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="text-sm font-medium text-gray-400 ml-1">Ciudad / Departamento</label>
+                                                    <div className="relative group">
+                                                        <i data-lucide="map-pin" className="absolute left-4 top-3.5 w-5 h-5 text-gray-500 group-hover:text-brand-cyan transition-colors"></i>
+                                                        <input 
+                                                            required 
+                                                            name="ciudad" 
+                                                            type="text" 
+                                                            placeholder="Ej: Ciudad de Guatemala" 
+                                                            className="w-full bg-black/50 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder-gray-600 focus:outline-none ai-input"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Fila 3: Selección de Nivel y Fuente */}
+                                            <div className="grid md:grid-cols-2 gap-6">
+                                                <div className="space-y-2">
+                                                    <label className="text-sm font-medium text-gray-400 ml-1">Nivel Actual de Excel</label>
+                                                    <div className="relative group">
+                                                        <i data-lucide="bar-chart-2" className="absolute left-4 top-3.5 w-5 h-5 text-gray-500 group-hover:text-brand-cyan transition-colors"></i>
+                                                        <select 
+                                                            name="nivel" 
+                                                            className="w-full bg-black/50 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder-gray-400 focus:outline-none ai-input appearance-none cursor-pointer"
+                                                        >
+                                                            <option value="" disabled selected>Selecciona una opción</option>
+                                                            <option value="Principiante">Principiante (Desde cero)</option>
+                                                            <option value="Básico">Básico (Sé sumar y tablas)</option>
+                                                            <option value="Intermedio">Intermedio (Fórmulas)</option>
+                                                            <option value="Avanzado">Avanzado (Macros/VBA)</option>
+                                                        </select>
+                                                        <i data-lucide="chevron-down" className="absolute right-4 top-3.5 w-5 h-5 text-gray-500 pointer-events-none"></i>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <label className="text-sm font-medium text-gray-400 ml-1">¿Cómo te enteraste?</label>
+                                                    <div className="relative group">
+                                                        <i data-lucide="share-2" className="absolute left-4 top-3.5 w-5 h-5 text-gray-500 group-hover:text-brand-cyan transition-colors"></i>
+                                                        <select 
+                                                            name="fuente" 
+                                                            className="w-full bg-black/50 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder-gray-400 focus:outline-none ai-input appearance-none cursor-pointer"
+                                                        >
+                                                            <option value="" disabled selected>Selecciona una opción</option>
+                                                            <option value="Facebook">Facebook</option>
+                                                            <option value="Instagram">Instagram</option>
+                                                            <option value="TikTok">TikTok</option>
+                                                            <option value="Recomendación">Recomendación de amigo</option>
+                                                            <option value="Otro">Otro</option>
+                                                        </select>
+                                                        <i data-lucide="chevron-down" className="absolute right-4 top-3.5 w-5 h-5 text-gray-500 pointer-events-none"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <label className="text-sm font-medium text-gray-400 ml-1">Mensaje o Dudas (Opcional)</label>
+                                                <textarea 
+                                                    name="mensaje" 
+                                                    rows="3" 
+                                                    placeholder="Estoy interesado en..." 
+                                                    className="w-full bg-black/50 border border-white/10 rounded-xl py-3 px-4 text-white placeholder-gray-600 focus:outline-none ai-input resize-none"
+                                                ></textarea>
+                                            </div>
+
+                                            {status === "error" && (
+                                                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm flex items-center gap-2">
+                                                    <i data-lucide="alert-circle" className="w-4 h-4"></i>
+                                                    Hubo un error al enviar. Por favor intenta de nuevo.
+                                                </div>
+                                            )}
+
+                                            <button 
+                                                type="submit" 
+                                                disabled={status === "sending"}
+                                                className="w-full py-4 bg-gradient-to-r from-brand-cyan to-brand-green text-black font-bold rounded-xl text-lg shadow-[0_0_20px_rgba(34,211,238,0.3)] hover:shadow-[0_0_30px_rgba(34,211,238,0.5)] hover:scale-[1.01] transition-all disabled:opacity-70 disabled:cursor-wait flex items-center justify-center gap-2 group relative overflow-hidden"
+                                            >
+                                                {/* Loading Spinner Absolute Overlay */}
+                                                {status === "sending" && (
+                                                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-20">
+                                                        <i data-lucide="loader-2" className="w-6 h-6 text-white animate-spin"></i>
+                                                    </div>
+                                                )}
+
+                                                <span className={status === "sending" ? "opacity-0" : "opacity-100 flex items-center gap-2"}>
+                                                    Reservar mi Cupo 
+                                                    <i data-lucide="arrow-right" className="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                                                </span>
+                                            </button>
+                                            
+                                            <p className="text-center text-xs text-gray-600 mt-4">
+                                                Al enviar este formulario aceptas ser contactado para fines académicos.
+                                            </p>
+                                        </form>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+
+                    {/* Footer Simple */}
+                    <footer className="py-8 text-center text-gray-600 text-sm font-mono border-t border-white/5 bg-black mt-auto">
+                        <div className="flex flex-col items-center gap-2">
+                            <span>DANXZ DEV © 2026</span>
+                            <span className="flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                Ciudad de Guatemala
+                            </span>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

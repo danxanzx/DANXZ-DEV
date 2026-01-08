@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es" className="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso Estrategas Digitales | Danxz Dev</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#050505',
+                            card: '#0a0a0a',
+                            cyan: '#22d3ee',
+                            green: '#34d399'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                        'slide-in-right': 'slideInRight 0.3s ease-out forwards',
+                        'zoom-in': 'zoomIn 0.3s ease-out forwards',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideInRight: {
+                            '0%': { opacity: '0', transform: 'translateX(20px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        zoomIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.95)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 10px rgba(34, 211, 238, 0.2)' },
+                            '50%': { boxShadow: '0 0 25px rgba(34, 211, 238, 0.6)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #050505;
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+        
+        /* CORRECCIÓN CRÍTICA DE SCROLL: Esto evita que el menú tape los títulos */
+        html {
+            scroll-padding-top: 5rem; /* 80px - Altura del Navbar */
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #22d3ee, #34d399);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22d3ee; 
+        }
+        
+        /* Glass effect for mobile menu */
+        .glass-menu {
+            background: rgba(5, 5, 5, 0.98);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const Icon = ({ name, size = 24, className }) => {
+            useEffect(() => {
+                lucide.createIcons();
+            }, [name]);
+            return <i data-lucide={name} width={size} height={size} className={className}></i>;
+        };
+
+        // Componente de Cuenta Regresiva Pro
+        const Countdown = () => {
+            const calculateTimeLeft = () => {
+                const difference = +new Date("2026-01-23T18:00:00") - +new Date();
+                let timeLeft = {};
+
+                if (difference > 0) {
+                    timeLeft = {
+                        días: Math.floor(difference / (1000 * 60 * 60 * 24)),
+                        hrs: Math.floor((difference / (1000 * 60 * 60)) % 24),
+                        min: Math.floor((difference / 1000 / 60) % 60),
+                        seg: Math.floor((difference / 1000) % 60),
+                    };
+                }
+                return timeLeft;
+            };
+
+            const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
+            const [mounted, setMounted] = useState(false);
+
+            useEffect(() => {
+                setMounted(true);
+                const timer = setInterval(() => {
+                    setTimeLeft(calculateTimeLeft());
+                }, 1000);
+                return () => clearInterval(timer);
+            }, []);
+
+            if (!mounted) return null;
+
+            const hasTimeLeft = Object.keys(timeLeft).length > 0;
+
+            return (
+                <div className="w-full max-w-4xl mx-auto mt-8 mb-12 animate-fade-in">
+                    {hasTimeLeft ? (
+                        <div className="grid grid-cols-4 gap-3 md:gap-6 justify-center">
+                            {Object.keys(timeLeft).map((interval) => (
+                                <div key={interval} className="flex flex-col items-center justify-center bg-white/5 border border-white/10 rounded-2xl p-3 md:p-6 backdrop-blur-md shadow-[0_0_20px_rgba(0,0,0,0.5)] hover:border-brand-cyan/30 transition-all group">
+                                    <span className="text-2xl md:text-5xl lg:text-6xl font-bold font-mono text-white group-hover:text-brand-cyan transition-colors tabular-nums tracking-tighter">
+                                        {timeLeft[interval] < 10 ? `0${timeLeft[interval]}` : timeLeft[interval]}
+                                    </span>
+                                    <span className="text-[10px] md:text-sm font-bold text-gray-500 uppercase tracking-widest mt-2">{interval}</span>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="text-center p-6 bg-brand-cyan/10 rounded-2xl border border-brand-cyan/30">
+                            <span className="text-2xl md:text-4xl font-bold text-brand-cyan animate-pulse">¡EL CURSO HA INICIADO!</span>
+                        </div>
+                    )}
+                    <div className="text-center mt-4">
+                        <span className="inline-flex items-center gap-2 text-xs md:text-sm text-brand-green font-mono uppercase tracking-widest">
+                            <span className="w-2 h-2 bg-brand-green rounded-full animate-pulse"></span>
+                            Tiempo Restante para el Lanzamiento
+                        </span>
+                    </div>
+                </div>
+            );
+        };
+
+        const CourseData = [
+            {
+                month: "MES 1: FUNDAMENTOS NINJA Y LÓGICA FINANCIERA",
+                objective: "Objetivo: Escribir con precisión y dominar el cálculo de presupuestos reales.",
+                weeks: [
+                    { title: "Semana 1 (Ene 23-25): El Arte de los Datos y Fórmulas Básicas", desc: "Hacks de escritura rápida, introducción a la lógica de fórmulas (=), atajos de teclado y el uso correcto de formatos." },
+                    { title: "Semana 2 (Ene 30 - Feb 1): Orden y Filtros de Alta Calidad", desc: "Cómo organizar miles de filas. Ordenar por colores y jerarquías. Limpieza de bases de datos duplicadas o mal escritas." },
+                    { title: "Semana 3 (Feb 6-8): Presupuesto Maestro Inteligente", desc: "Creación de un presupuesto real (Ingresos vs. Gastos). Lógica de celdas fijas ($) para que tus fórmulas nunca se arruinen." },
+                    { title: "Semana 4 (Feb 13-15): Formato Condicional (Semáforos)", desc: "Aprenderás a que Excel te avise solo: si un número es mayor o menor a tu meta, la celda cambia de color automáticamente." }
+                ]
+            },
+            {
+                month: "MES 2: DISEÑO PROFESIONAL Y PRODUCCIÓN MASIVA",
+                subtitle: "(WORD + CANVA)",
+                objective: "Objetivo: Crear documentos impecables y automatizar el diseño visual con datos de Excel.",
+                weeks: [
+                    { title: "Semana 1 (Feb 20-22): Word de Nivel Editorial", desc: "Creación de contratos, tesis y manuales con índices automáticos, saltos de sección y diseño de página profesional." },
+                    { title: "Semana 2 (Feb 27 - Mar 1): Canva Pro para Negocios", desc: "Uso de las herramientas de Canva para crear documentos visuales que impacten, más allá de una simple hoja de papel." },
+                    { title: "Semana 3 (Mar 6-8): El Hack Maestro (Excel + Canva)", desc: "Cómo conectar tu lista de Excel con Canva para generar 100 diplomas, carnets o invitaciones personalizadas en menos de 2 minutos." },
+                    { title: "Semana 4 (Mar 13-15): Correspondencia (Excel + Word)", desc: "Unir ambas herramientas para imprimir 100 cartas o facturas personalizadas con un solo clic." }
+                ]
+            },
+            {
+                month: "MES 3: GOOGLE SHEETS, BUSCADORES Y CÓDIGO",
+                subtitle: "(MAESTRO)",
+                objective: "Objetivo: Crear sistemas de búsqueda inteligentes y automatización en la nube.",
+                weeks: [
+                    { title: "Semana 1 (Mar 20-22): Google Sheets Pro", desc: "Herramientas únicas de Google: trabajo en equipo en tiempo real, protección de celdas y fórmulas exclusivas de Sheets para traer datos de internet." },
+                    { title: "Semana 2 (Mar 27-29): Buscadores Inteligentes (Fórmulas)", desc: "Dominio de BUSCARX e INDICE+COINCIDIR. Crearás un buscador donde pones un código y te trae toda la ficha técnica del cliente." },
+                    { title: "Semana 3 (Abr 3-5): Buscadores con Código (Macros/VBA)", desc: "Introducción a la programación básica. Crear un buscador mediante código para que Excel encuentre datos de forma instantánea en archivos cerrados." },
+                    { title: "Semana 4 (Abr 10-12): Dashboards y Automatización Final", desc: "Creación de tableros de control con gráficas que se mueven solas. Grabación de procesos (Macros) para que el trabajo de un día se haga en 3 segundos." }
+                ]
+            }
+        ];
+
+        const App = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [scrolled, setScrolled] = useState(false);
+
+            useEffect(() => {
+                lucide.createIcons();
+                
+                const handleScroll = () => {
+                    setScrolled(window.scrollY > 50);
+                };
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            // Bloquear scroll cuando el menú está abierto
+            useEffect(() => {
+                if (isMenuOpen) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = 'unset';
+                }
+            }, [isMenuOpen]);
+
+            const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
+            // Clase dinámica para el navbar
+            const navClasses = `fixed w-full z-50 transition-all duration-300 ${
+                isMenuOpen || scrolled 
+                ? 'bg-[#050505] border-b border-white/10 shadow-lg' 
+                : 'bg-transparent'
+            }`;
+
+            return (
+                <div className="min-h-screen flex flex-col font-sans selection:bg-brand-cyan selection:text-black">
+                    
+                    {/* Navbar */}
+                    <nav className={navClasses}>
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex items-center justify-between h-20 relative z-50">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-2xl font-bold font-mono text-white tracking-tighter">
+                                        DANXZ<span className="text-brand-cyan">.DEV</span>
+                                    </span>
+                                </div>
+                                
+                                {/* Desktop Menu */}
+                                <div className="hidden md:block">
+                                    <div className="ml-10 flex items-baseline space-x-6">
+                                        <a href="#inicio" className="text-gray-300 hover:text-white hover:text-brand-cyan transition-colors px-3 py-2 text-sm font-medium">Inicio</a>
+                                        <a href="#detalles" className="text-gray-300 hover:text-white hover:text-brand-cyan transition-colors px-3 py-2 text-sm font-medium">Detalles</a>
+                                        <a href="#temario" className="text-gray-300 hover:text-white hover:text-brand-cyan transition-colors px-3 py-2 text-sm font-medium">Temario</a>
+                                        <a href="#instructor" className="text-gray-300 hover:text-white hover:text-brand-cyan transition-colors px-3 py-2 text-sm font-medium">Instructor</a>
+                                    </div>
+                                </div>
+                                <div className="hidden md:block">
+                                    <a href="contact.html" className="bg-gradient-to-r from-brand-cyan to-brand-green text-black font-bold px-6 py-2.5 rounded-full text-sm hover:shadow-[0_0_15px_rgba(34,211,238,0.4)] transition-all transform hover:-translate-y-0.5">
+                                        Inscribirse
+                                    </a>
+                                </div>
+
+                                {/* Mobile Menu Button */}
+                                <div className="md:hidden z-50">
+                                    <button onClick={toggleMenu} className="text-white focus:outline-none p-2 rounded-lg hover:bg-white/10 transition-colors">
+                                        {isMenuOpen ? <i data-lucide="x" className="w-8 h-8 text-brand-cyan"></i> : <i data-lucide="menu" className="w-8 h-8"></i>}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Mobile Menu Overlay */}
+                        {isMenuOpen && (
+                            <div className="fixed inset-0 top-0 z-40 flex flex-col items-center justify-center bg-[#050505] md:hidden animate-fade-in p-6 pt-24 h-screen">
+                                <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-brand-cyan/10 rounded-full blur-[100px] pointer-events-none"></div>
+                                <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-brand-green/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+                                <div className="w-full max-w-sm flex flex-col gap-8 text-center animate-zoom-in relative z-10">
+                                    <div className="flex flex-col space-y-4">
+                                        <a href="#inicio" onClick={toggleMenu} className="text-3xl font-bold text-white hover:text-brand-cyan transition-colors py-2 block tracking-tight">Inicio</a>
+                                        <a href="#detalles" onClick={toggleMenu} className="text-3xl font-bold text-white hover:text-brand-cyan transition-colors py-2 block tracking-tight">Detalles</a>
+                                        <a href="#temario" onClick={toggleMenu} className="text-3xl font-bold text-white hover:text-brand-cyan transition-colors py-2 block tracking-tight">Temario</a>
+                                        <a href="#instructor" onClick={toggleMenu} className="text-3xl font-bold text-white hover:text-brand-cyan transition-colors py-2 block tracking-tight">Instructor</a>
+                                    </div>
+                                    <div className="pt-8 border-t border-white/10">
+                                        <a href="contact.html" onClick={toggleMenu} className="block w-full py-5 bg-gradient-to-r from-brand-cyan to-brand-green text-black font-bold rounded-2xl text-xl shadow-[0_0_20px_rgba(34,211,238,0.3)] active:scale-95 transition-all">Inscribirse Ahora</a>
+                                    </div>
+                                    <div className="text-gray-500 text-sm font-mono mt-4">DANXZ DEV © 2026</div>
+                                </div>
+                            </div>
+                        )}
+                    </nav>
+
+                    {/* Hero Section */}
+                    <section id="inicio" className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden px-4">
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[300px] md:w-[1000px] h-[500px] bg-brand-cyan/20 rounded-full blur-[100px] -z-10 opacity-30 pointer-events-none"></div>
+                        <div className="absolute bottom-0 right-0 w-[300px] md:w-[800px] h-[600px] bg-brand-green/10 rounded-full blur-[100px] -z-10 opacity-20 pointer-events-none"></div>
+
+                        <div className="max-w-7xl mx-auto text-center relative z-10 animate-slide-up">
+                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-brand-cyan text-xs font-mono mb-8 shadow-lg shadow-brand-cyan/10">
+                                <span className="w-2 h-2 rounded-full bg-brand-green animate-pulse"></span>
+                                INICIO: 23 DE ENERO, 2026
+                            </div>
+
+                            <h1 className="text-4xl md:text-6xl lg:text-8xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+                                DOMINA LA LÓGICA<br />
+                                <span className="text-gradient">Y LA AUTOMATIZACIÓN</span>
+                            </h1>
+                            <p className="mt-6 max-w-2xl mx-auto text-lg md:text-xl text-gray-400 px-4 mb-10">
+                                Estrategas en Excel, Word, Canva y Sheets. <br className="hidden md:block" />
+                                "Domina la lógica, el diseño y la automatización total"
+                            </p>
+
+                            <Countdown />
+
+                            <div className="mt-12 flex flex-col sm:flex-row justify-center gap-4 px-4">
+                                <a href="#temario" className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-brand-cyan to-brand-green text-black font-bold rounded-lg hover:shadow-[0_0_25px_rgba(34,211,238,0.4)] transition-all transform hover:-translate-y-1 text-center">
+                                    Ver Temario Completo
+                                </a>
+                                <a href="#detalles" className="w-full sm:w-auto px-8 py-4 bg-white/5 border border-white/10 text-white font-medium rounded-lg hover:bg-white/10 transition-all backdrop-blur-sm text-center">
+                                    Detalles del Curso
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Quick Info Grid */}
+                    <section id="detalles" className="py-16 bg-black/50 border-y border-white/5">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                                <div className="p-8 rounded-3xl bg-brand-card border border-white/5 hover:border-brand-cyan/30 transition-all group hover:-translate-y-1 duration-300">
+                                    <div className="w-14 h-14 rounded-2xl bg-brand-cyan/10 flex items-center justify-center mb-6 group-hover:bg-brand-cyan/20 transition-colors">
+                                        <i data-lucide="clock" className="text-brand-cyan w-7 h-7"></i>
+                                    </div>
+                                    <h3 className="text-xl font-bold text-white mb-2">Horario Intensivo</h3>
+                                    <p className="text-gray-400 leading-relaxed">Viernes, Sábados y Domingos<br/>6:00 PM - 9:00 PM</p>
+                                </div>
+                                <div className="p-8 rounded-3xl bg-brand-card border border-white/5 hover:border-brand-green/30 transition-all group hover:-translate-y-1 duration-300">
+                                    <div className="w-14 h-14 rounded-2xl bg-brand-green/10 flex items-center justify-center mb-6 group-hover:bg-brand-green/20 transition-colors">
+                                        <i data-lucide="wallet" className="text-brand-green w-7 h-7"></i>
+                                    </div>
+                                    <h3 className="text-xl font-bold text-white mb-2">Inversión</h3>
+                                    
+                                    {/* SECCIÓN DE PRECIO ACTUALIZADA (OFERTA) */}
+                                    <div className="flex flex-col">
+                                        <span className="text-gray-500 text-sm line-through font-mono">Antes: Q450.00</span>
+                                        <p className="text-3xl font-bold text-white">
+                                            Q300.00 <span className="text-sm font-normal text-gray-500">/Mensuales</span>
+                                        </p>
+                                        <span className="inline-block mt-2 px-2 py-0.5 rounded bg-brand-green/20 border border-brand-green/30 text-brand-green text-xs font-bold uppercase tracking-wider w-fit">
+                                            Oferta Lanzamiento
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="p-8 rounded-3xl bg-brand-card border border-white/5 hover:border-purple-500/30 transition-all group hover:-translate-y-1 duration-300">
+                                    <div className="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center mb-6 group-hover:bg-purple-500/20 transition-colors">
+                                        <i data-lucide="layers" className="text-purple-400 w-7 h-7"></i>
+                                    </div>
+                                    <h3 className="text-xl font-bold text-white mb-2">Stack Tecnológico</h3>
+                                    <p className="text-gray-400 font-medium">Excel · Word · Canva · Sheets · VBA</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* About Instructor */}
+                    <section id="instructor" className="py-20 bg-brand-dark relative overflow-hidden">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                            <div className="lg:flex items-center gap-16">
+                                <div className="lg:w-1/2 mb-12 lg:mb-0">
+                                    <div className="relative group">
+                                        <div className="absolute inset-0 bg-gradient-to-tr from-brand-cyan to-brand-green blur-[80px] opacity-20 group-hover:opacity-30 transition-opacity duration-700"></div>
+                                        <div className="relative bg-brand-card p-8 md:p-10 rounded-3xl border border-white/10 shadow-2xl">
+                                            <div className="flex items-center gap-6 mb-8">
+                                                <img 
+                                                    src="dan.png" 
+                                                    alt="Daniel Flores Sol" 
+                                                    className="w-20 h-20 rounded-full object-cover border-2 border-brand-cyan shrink-0"
+                                                    onError={(e) => {
+                                                        e.target.style.display = 'none';
+                                                        e.target.nextSibling.style.display = 'flex';
+                                                    }}
+                                                />
+                                                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-brand-cyan to-brand-green flex items-center justify-center text-black font-bold text-3xl shrink-0 hidden">
+                                                    D
+                                                </div>
+                                                <div>
+                                                    <h3 className="text-3xl font-bold text-white">Daniel Flores Sol</h3>
+                                                    <p className="text-brand-cyan font-mono text-base tracking-wide">@DanxzDev</p>
+                                                </div>
+                                            </div>
+                                            <p className="text-gray-300 text-lg leading-relaxed mb-6">
+                                                Desarrollador Web y Analista de Datos Jr. especializado en muchos sistemas, con una fuerte especialización en Excel y Google Sheets.
+                                            </p>
+                                            <div className="flex flex-wrap gap-2">
+                                                <span className="px-4 py-1.5 rounded-full bg-white/5 text-sm text-brand-cyan border border-brand-cyan/20">Data Analyst Jr</span>
+                                                <span className="px-4 py-1.5 rounded-full bg-white/5 text-sm text-brand-cyan border border-brand-cyan/20">Web Dev</span>
+                                                <span className="px-4 py-1.5 rounded-full bg-white/5 text-sm text-brand-cyan border border-brand-cyan/20">Automation Expert</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="lg:w-1/2">
+                                    <div className="inline-block px-3 py-1 mb-4 rounded bg-purple-500/10 text-purple-400 text-sm font-semibold tracking-wider">FILOSOFÍA DEL CURSO</div>
+                                    <h2 className="text-3xl md:text-5xl font-bold text-white mb-8 leading-tight">
+                                        "No se trata de trabajar más, sino de que las herramientas trabajen para ti"
+                                    </h2>
+                                    <div className="space-y-6">
+                                        <div className="flex items-start gap-4">
+                                            <div className="w-8 h-8 rounded-full bg-brand-green/20 flex items-center justify-center shrink-0 mt-1">
+                                                <i data-lucide="check" className="w-5 h-5 text-brand-green"></i>
+                                            </div>
+                                            <p className="text-gray-300 text-lg">Entrenarás tu mente para resolver problemas reales.</p>
+                                        </div>
+                                        <div className="flex items-start gap-4">
+                                            <div className="w-8 h-8 rounded-full bg-brand-green/20 flex items-center justify-center shrink-0 mt-1">
+                                                <i data-lucide="check" className="w-5 h-5 text-brand-green"></i>
+                                            </div>
+                                            <p className="text-gray-300 text-lg">Pasarás de "usar programas" a construir soluciones completas.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Syllabus Section */}
+                    <section id="temario" className="py-24 relative overflow-hidden bg-black">
+                         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-brand-cyan to-transparent opacity-30"></div>
+                        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="text-center mb-20">
+                                <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">Plan de Estudios <span className="text-brand-cyan">Master</span></h2>
+                                <p className="text-xl text-gray-400 max-w-2xl mx-auto">Un recorrido de 3 meses diseñado meticulosamente para transformar tu perfil profesional.</p>
+                            </div>
+
+                            <div className="space-y-16">
+                                {CourseData.map((month, idx) => (
+                                    <div key={idx} className="relative">
+                                        {/* Desktop Visual Connector */}
+                                        <div className="hidden lg:block absolute left-[-50px] top-0 bottom-0 w-px bg-gradient-to-b from-brand-cyan/30 to-brand-green/30"></div>
+                                        
+                                        <div className="bg-brand-card/50 backdrop-blur-sm border border-white/10 rounded-3xl overflow-hidden hover:border-brand-cyan/40 transition-all duration-300 shadow-2xl">
+                                            {/* Header del Mes */}
+                                            <div className="bg-white/5 p-8 border-b border-white/5 flex flex-col md:flex-row md:items-start justify-between gap-6">
+                                                <div className="flex-1">
+                                                    <div className="flex items-center gap-3 mb-2">
+                                                        <span className="px-3 py-1 bg-brand-cyan/10 text-brand-cyan text-xs font-bold rounded uppercase tracking-widest border border-brand-cyan/20">Mes {idx + 1}</span>
+                                                        {month.subtitle && <span className="text-gray-400 font-mono text-sm">{month.subtitle}</span>}
+                                                    </div>
+                                                    <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">{month.month.split(': ')[1]}</h3>
+                                                    <p className="text-gray-400 italic text-lg border-l-2 border-brand-green pl-4">{month.objective}</p>
+                                                </div>
+                                            </div>
+
+                                            {/* Semanas */}
+                                            <div className="p-6 md:p-8 bg-black/20">
+                                                <div className="grid gap-6 md:grid-cols-2">
+                                                    {month.weeks.map((week, wIdx) => (
+                                                        <div key={wIdx} className="group p-6 rounded-2xl bg-[#0f0f0f] border border-white/5 hover:bg-[#141414] hover:border-brand-green/30 transition-all h-full">
+                                                            <div className="flex items-start justify-between mb-3">
+                                                                <h4 className="font-bold text-brand-cyan text-base">{week.title.split(':')[0]}</h4>
+                                                                <span className="text-xs text-gray-600 font-mono bg-white/5 px-2 py-1 rounded">{week.title.match(/\((.*?)\)/)?.[1] || ""}</span>
+                                                            </div>
+                                                            <h5 className="text-white font-semibold mb-3 text-sm">{week.title.split(':')[1]}</h5>
+                                                            <p className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors leading-relaxed">
+                                                                {week.desc}
+                                                            </p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Results/Outcomes Section */}
+                    <section className="py-24 bg-gradient-to-b from-brand-dark to-[#000]">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <h2 className="text-3xl md:text-5xl font-bold text-center text-white mb-16">
+                                <span className="text-gradient">🌟 RESULTADOS DEL CURSO</span>
+                            </h2>
+                            <div className="grid md:grid-cols-3 gap-8">
+                                <div className="bg-brand-card p-8 rounded-3xl border border-white/5 hover:border-brand-cyan/50 transition-all duration-300 group shadow-lg">
+                                    <div className="w-12 h-12 bg-brand-cyan/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                        <i data-lucide="briefcase" className="text-brand-cyan"></i>
+                                    </div>
+                                    <h3 className="text-xl font-bold text-white mb-4 group-hover:text-brand-cyan transition-colors">En el Área Laboral</h3>
+                                    <p className="text-gray-400 leading-relaxed">
+                                        Pasarás de "usar programas" a construir soluciones. Serás capaz de gestionar inventarios, nóminas y reportes gerenciales con una velocidad asombrosa.
+                                    </p>
+                                </div>
+                                <div className="bg-brand-card p-8 rounded-3xl border border-white/5 hover:border-brand-green/50 transition-all duration-300 group shadow-lg">
+                                    <div className="w-12 h-12 bg-brand-green/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                        <i data-lucide="graduation-cap" className="text-brand-green"></i>
+                                    </div>
+                                    <h3 className="text-xl font-bold text-white mb-4 group-hover:text-brand-green transition-colors">En el Área Educativa</h3>
+                                    <p className="text-gray-400 leading-relaxed">
+                                        Tendrás un orden impecable. Tus trabajos tendrán la mejor estética y tus datos financieros estarán siempre cuadrados y exactos.
+                                    </p>
+                                </div>
+                                <div className="bg-brand-card p-8 rounded-3xl border border-white/5 hover:border-purple-500/50 transition-all duration-300 group shadow-lg">
+                                    <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                                        <i data-lucide="brain-circuit" className="text-purple-400"></i>
+                                    </div>
+                                    <h3 className="text-xl font-bold text-white mb-4 group-hover:text-purple-400 transition-colors">Lógica y Productividad</h3>
+                                    <p className="text-gray-400 leading-relaxed">
+                                        Entrenarás tu mente para resolver problemas reales. "No se trata de trabajar más, sino de que las herramientas trabajen para ti".
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* CTA Footer */}
+                    <footer id="contacto" className="py-20 border-t border-white/10 bg-black relative overflow-hidden">
+                        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-brand-cyan/10 via-black to-black opacity-50"></div>
+                        <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
+                            <h2 className="text-4xl md:text-5xl font-bold text-white mb-8">¿Listo para convertirte en un Estratega?</h2>
+                            <p className="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
+                                El cupo es limitado para garantizar la calidad de la enseñanza. Únete a la nueva generación de profesionales.
+                            </p>
+                            <a href="contact.html" className="inline-block px-12 py-5 bg-white text-black font-bold rounded-full text-lg hover:bg-brand-cyan hover:scale-105 transition-all shadow-[0_0_30px_rgba(255,255,255,0.3)]">
+                                Reservar mi lugar ahora
+                            </a>
+                            
+                            <div className="mt-20 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-sm text-gray-600 font-mono gap-4">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                    <span>Sistema Operativo</span>
+                                </div>
+                                <div>
+                                    © 2026 Danxz Dev. Todos los derechos reservados.
+                                </div>
+                                <div>
+                                    Ciudad de Guatemala
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
